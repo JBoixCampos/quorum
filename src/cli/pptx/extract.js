@@ -39,6 +39,10 @@ export function extractStage(options = {}) {
   }
 
   const px = (v) => (Number.parseFloat(v) || 0) * S;
+  // A corner radius, which CSS may give as a share of the box (50% is a circle).
+  const radiusOf = (v, rc) => (String(v).trim().endsWith('%')
+    ? (Number.parseFloat(v) || 0) / 100 * Math.min(rc.w, rc.h)
+    : px(v));
   const rectOf = (r) => ({
     x: (r.left - origin.left) * S,
     y: (r.top - origin.top) * S,
@@ -107,7 +111,7 @@ export function extractStage(options = {}) {
     const url = image && image.includes('url(');
     const widths = ['Top', 'Right', 'Bottom', 'Left'].map((s) => sideWidth(cs, s));
     const colors = ['Top', 'Right', 'Bottom', 'Left'].map((s) => rgba(cs[`border${s}Color`]));
-    const radius = Math.min(px(cs.borderTopLeftRadius), Math.min(rc.w, rc.h) / 2);
+    const radius = Math.min(radiusOf(cs.borderTopLeftRadius, rc), Math.min(rc.w, rc.h) / 2);
     const step = stepOf(el);
     const uniform = widths.every((w) => w > 0 && Math.abs(w - widths[0]) < 0.5);
     const hasImage = url || (image && image !== 'none' && !gradient);
@@ -301,7 +305,7 @@ export function extractStage(options = {}) {
     const rc = rectOf(r);
     if (rc.w < 1 || rc.h < 1) return;
     const src = el.currentSrc || el.src;
-    const radius = Math.min(px(cs.borderTopLeftRadius), Math.min(rc.w, rc.h) / 2);
+    const radius = Math.min(radiusOf(cs.borderTopLeftRadius, rc), Math.min(rc.w, rc.h) / 2);
     if (/\.svg(\?|$)/i.test(src) || /^data:image\/svg/.test(src) || /\.webp(\?|$)/i.test(src)) {
       emitRaster(el, r, { svgSrc: /svg/.test(src) ? src : '', alt: el.alt || '' });
       return;
